@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.night-gradient {
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(68,83,245,0.35), transparent),
+              radial-gradient(800px 500px at 90% 20%, rgba(0,209,255,0.25), transparent),
+              radial-gradient(800px 600px at 40% 90%, rgba(24,34,110,0.6), transparent),
+              #0B0F2E;
+}
+
+.glass {
+  background: rgba(18, 22, 55, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+}
