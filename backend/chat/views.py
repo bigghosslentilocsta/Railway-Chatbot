@@ -3,13 +3,15 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.conf import settings
 from .services.scraper import fetch_pdf_links
-from .services.rag import ingest_from_links, answer_question
 from .services.mongo import list_synced_files, bulk_update_metadata
 from .services.metadata_import import parse_metadata_text
 
 
 class SyncView(APIView):
     def post(self, request):
+        # Lazy import heavy dependencies
+        from .services.rag import ingest_from_links
+        
         source_url = request.data.get("source_url") or settings.DEFAULT_SOURCE_URL
         force_reindex = bool(request.data.get("force_reindex", False))
         if not source_url:
@@ -28,6 +30,9 @@ class SyncView(APIView):
 
 class ChatView(APIView):
     def post(self, request):
+        # Lazy import heavy dependencies
+        from .services.rag import answer_question
+        
         question = request.data.get("question", "").strip()
         if not question:
             return Response({"error": "question is required"}, status=status.HTTP_400_BAD_REQUEST)

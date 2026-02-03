@@ -1,1 +1,1 @@
-web: cd backend && python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --log-file -
+web: cd backend && python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --timeout 120 --workers 1 --log-file -
