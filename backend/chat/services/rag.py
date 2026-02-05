@@ -1,10 +1,14 @@
 import io
 import requests
 from pypdf import PdfReader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from .vector_store import VECTOR_STORE
-from .llm import LLM
 from .mongo import upsert_synced_files, get_existing_pdf_urls, store_chunks, get_all_chunks, clear_chunks, list_synced_files
+
+
+def _get_llm():
+    """Lazy import LLM to avoid loading transformers/torch at module level."""
+    from .llm import LLM
+    return LLM
 
 
 def _download_pdf(url: str) -> bytes:
@@ -20,6 +24,7 @@ def _extract_text(pdf_bytes: bytes) -> str:
 
 
 def ingest_from_links(items, force_reindex: bool = False):
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
     indexed = 0
     stored_items = []
@@ -68,6 +73,7 @@ def ingest_from_links(items, force_reindex: bool = False):
 
 def rebuild_vector_store_from_existing():
     """Rebuild vector store from existing synced files by re-downloading and processing them."""
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
     synced_files = list_synced_files()
     if not synced_files:
         return 0
@@ -176,4 +182,5 @@ def answer_question(question: str) -> str:
         },
     ]
 
+    LLM = _get_llm()
     return LLM.generate(messages)

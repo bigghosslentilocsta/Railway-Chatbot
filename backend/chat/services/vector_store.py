@@ -1,8 +1,5 @@
 from dataclasses import dataclass
 from typing import List, Dict, Any
-import numpy as np
-import faiss
-from sentence_transformers import SentenceTransformer
 
 
 @dataclass
@@ -28,12 +25,15 @@ class LocalVectorStore:
     @property
     def model(self):
         if self._model is None:
+            from sentence_transformers import SentenceTransformer
             self._model = SentenceTransformer(self.model_name)
         return self._model
 
     def add_texts(self, texts: List[str], metadatas: List[Dict[str, Any]]):
         if not texts:
             return 0
+        import numpy as np
+        import faiss
         vectors = self.model.encode(texts, normalize_embeddings=True)
         vectors = np.array(vectors).astype("float32")
         if self._index is None:
@@ -46,6 +46,7 @@ class LocalVectorStore:
     def similarity_search(self, query: str, k: int = 4) -> List[SearchResult]:
         if self._index is None:
             return []
+        import numpy as np
         qvec = self.model.encode([query], normalize_embeddings=True)
         qvec = np.array(qvec).astype("float32")
         scores, indices = self._index.search(qvec, k)
